@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máme jeden pokus je zaujmout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: věcný metodický list pro knihovní lektorky a lektory, technicky přesný, klidný.
+   IDEA: moderní technický výkres jedné lekce: řez, kóty v minutách, razítko výkresu.
+   PICTURE: pás lekce na tečkové mřížce; přízemí obsah (grafit), patro forma (signální oranžová).
+   COLOUR and TYPE: skoro bílá, grafit, signální oranžová; Space Grotesk, IBM Plex Sans, Plex Mono jen na kóty.
+   LAYOUT: text vlevo, sticky výkres vpravo; na mobilu výkres nahoře, text pod ním. */
+:root{color-scheme:light;
+--bg:#fafaf8;--ink:#121417;--mut:#454a52;
+--line:#c9ccc6;--grid:#d9dcd6;
+--ob:#121417;--obt:#eceeea;--on:#fafaf8;
+--fo:#BEA42F;--fot:#f6f0d6;--fot2:#6b5c0e;--card:#ffffff}
+:root,:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "IBM Plex Sans",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.top b{font-family:"Space Grotesk","IBM Plex Sans",Inter,system-ui,sans-serif}
+.mono,.kicker,.meta,.cap,.axis,.dim,.blk .dur,.tag,.note,.box h4,.card .who,.hnote,.legend{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+a{color:var(--fot2)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font-size:14px}
+.top .in{max-width:1240px;margin:auto;display:flex;gap:20px;align-items:center;padding:10px max(5vw,16px)}
+.top b{font-weight:600}.top nav{display:none;gap:20px;margin-left:auto}.top nav a{color:var(--mut);text-decoration:none}.top nav a:hover{color:var(--ink)}
+.bar{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--fo)}
+@media(min-width:900px){.top nav{display:flex}}
+.wrap{max-width:1240px;margin:auto;padding:0 max(5vw,16px)}
+.hero{padding-block:clamp(36px,6vw,80px) clamp(28px,4vw,48px)}
+h1{font-size:clamp(36px,5.4vw,56px);line-height:1.02;margin:0 0 18px;text-wrap:balance;max-width:15ch;font-weight:700;letter-spacing:-.025em}
+.lead{font-size:21px;line-height:1.5;max-width:58ch;margin:0 0 12px}
+.meta{font-size:14px;color:var(--mut);margin:0}
+.hstrip{margin:clamp(28px,4vw,44px) 0 8px;position:relative;padding:48px 0 0}
+.hstrip::before{content:"";position:absolute;inset:-14px -14px -10px;background-image:radial-gradient(var(--grid) 1px,transparent 1.2px);background-size:16px 16px;z-index:-1;border:1px solid var(--line)}
+.hrow{display:flex;gap:6px;height:clamp(84px,11vw,120px)}
+.hb{border:1px solid var(--ob);background:var(--bg);color:var(--ink);padding:9px 11px;font:500 15px/1.25 "IBM Plex Sans",Inter,sans-serif;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hb small{font:12px "IBM Plex Mono",monospace;color:var(--mut)}
+.hb.on{background:var(--fo);border-color:var(--fo);color:var(--ink)}
+.hnote{position:absolute;top:0;left:0;font-size:13px;color:var(--fot2);display:flex;align-items:flex-start;gap:8px}
+.hnote::before{content:"";width:1px;height:44px;background:var(--fo);margin-left:26px;order:-1}
+.dims{position:relative;height:30px;margin-top:8px}
+.dim{position:absolute;top:0;height:30px;border-top:1px solid var(--mut);font-size:12.5px;color:var(--mut);text-align:center;padding-top:4px;white-space:nowrap}
+.dim::before,.dim::after{content:"";position:absolute;top:-5px;height:9px;border-left:1px solid var(--mut)}.dim::before{left:0}.dim::after{right:0}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px;margin-top:clamp(28px,4vw,44px);padding-top:22px;border-top:1px solid var(--ink)}
+.take h2{grid-column:1/-1;font-size:15px;font-weight:600;margin:0}
+.take p{margin:0;font-size:17px}
+.take p b{display:block;font:600 16px/1.3 "Space Grotesk",sans-serif;margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--mut);margin-top:22px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:8px;vertical-align:0;background:var(--c);border:1px solid var(--c)}
+/* scrolly */
+.scrolly{display:grid;grid-template-columns:minmax(0,1fr);position:relative}
+.fig{position:sticky;top:41px;height:52vh;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(5vw,16px));background-image:radial-gradient(var(--grid) 1px,transparent 1.2px);background-size:16px 16px}
+.steps{position:relative;z-index:2;padding:4vh 0 30vh}
+.step{min-height:70vh}
+.step .c{position:relative;background:var(--card);border:1px solid var(--line);padding:16px 18px;max-width:560px;font-size:17px}
+.step p{margin:0 0 12px}.step p:last-child{margin-bottom:0}
+.kicker{font-size:14px;color:var(--fot2);margin:0 0 6px}
+h2.sec{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin:0 0 14px;text-wrap:balance;font-weight:600;letter-spacing:-.02em}
+.box{border:1px solid var(--fo);background:var(--fot);padding:12px 14px;margin-top:14px;font-size:17px}
+.box.pr{border-color:var(--ink);background:var(--obt)}
+.box h4{margin:0 0 4px;font-size:13.5px;font-weight:500;color:var(--fot2)}.box.pr h4{color:var(--ink)}
+@media(min-width:900px){
+ .scrolly{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
+ .fig{grid-column:2;grid-row:1;top:72px;height:calc(100vh - 96px);border:0;background:none;margin:0;z-index:1}
+ .fig .stage{inset:auto 0;top:50%;height:min(100%,560px);transform:translateY(-50%);border:1px solid var(--line);background-color:var(--bg);background-image:radial-gradient(var(--grid) 1px,transparent 1.2px);background-size:16px 16px}
+ .steps{grid-column:1;grid-row:1;padding:10vh 0 40vh}
+ .step{min-height:85vh;display:flex;align-items:flex-start}
+ .step .c{position:static;background:none;border:0;padding:0;font-size:18px}
+}
+/* stage */
+.stage{position:absolute;inset:0;font-size:13px}
+.cap{position:absolute;left:3%;top:3.5%;font-size:12.5px;color:var(--mut);line-height:1.35;border:1px solid var(--ink);background:var(--bg);display:grid;grid-template-columns:auto auto;transition:opacity .45s}
+.cap span{padding:3px 8px;border-right:1px solid var(--ink)}.cap span:nth-child(2n){border-right:0}.cap span:nth-child(-n+2){border-bottom:1px solid var(--ink)}.cap b{color:var(--ink);font-weight:500}
+.axis{position:absolute;left:3%;right:3%;top:85%;border-top:1px solid var(--ink);display:flex;justify-content:space-between;padding-top:3px;font-size:12px;color:var(--mut)}
+.blk,.chip,.mark,.tag,.ghost,.cards,.note,.dim{position:absolute;transition:left .6s ease,width .6s ease,top .6s ease,height .6s ease,opacity .45s ease,transform .6s ease,background-color .4s,border-color .4s,color .4s}
+.stage .dim{top:91%}
+.blk{border:1px solid var(--ob);background:var(--bg);color:var(--ink);padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.blk .lab{font-weight:600;font-size:14px;line-height:1.2}
+.blk .dur{display:none}
+@media(max-width:600px){body{font-size:17px}.blk{padding:5px}.blk .lab{font-size:12.5px}.chip{font-size:12px}.hb{padding:7px;font-size:13.5px}.dim{font-size:11.5px}.cap,.tag,.note{font-size:11.5px}}
+.blk.strong{background:var(--ob);color:var(--on)}.blk.strong .dur{color:var(--on);opacity:.75}
+.blk.weak{background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--line) 6px 7px),var(--bg);border-style:dashed;color:var(--mut)}
+.blk.panel{background:var(--bg);padding:12px 14px}
+.blk.first{border-color:var(--fo);border-width:2px}.blk.first .lab{color:var(--fot2)}
+.chip{background:var(--fot);border:1px solid var(--fo);color:var(--fot2);font-weight:500;font-size:13px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px;overflow:hidden}
+.stage.live .chip{transition:transform .08s linear,opacity .08s linear}
+.mark{width:24px;height:24px;margin-left:-12px;display:grid;place-items:center;font:500 13px "IBM Plex Mono",monospace;border:1px solid var(--ink);color:var(--ink);background:var(--bg)}
+.mark.ok{background:var(--ink);color:var(--on)}
+.tag{left:3%;font-size:12.5px}
+.ghost{border:1px dashed var(--mut);color:var(--mut);display:flex;align-items:center;justify-content:center;font:12px "IBM Plex Mono",monospace;background:var(--bg)}
+.note{font-size:12.5px;color:var(--fot2);text-align:center;line-height:1.2}
+.cards{z-index:4;left:6%;right:6%;top:13.5%;bottom:20%;display:grid;gap:10px;grid-template-rows:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);padding:8px 10px;font-size:13.5px;line-height:1.4;transition:opacity .45s,border-color .45s,box-shadow .45s;overflow:hidden}
+.card .who{font-size:12.5px;margin-bottom:4px;color:var(--mut)}
+.card .set{font:500 13.5px/1.3 "IBM Plex Sans",sans-serif;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.card.hi{border-color:var(--fo);box-shadow:0 0 0 2px var(--fo)}.card.hi .set{color:var(--fot2)}
+.card.faded{opacity:.35}
+@media(min-width:600px){.cards{grid-template-rows:none;grid-template-columns:1fr 1fr;top:24%;bottom:24%}.card{font-size:15.5px;line-height:1.5;padding:14px 16px}}
+.crowd{z-index:4;position:absolute;right:6%;top:6%;display:flex;align-items:center;gap:8px;font:13px "IBM Plex Mono",monospace;color:var(--fot2);transition:opacity .45s}
+.crowd svg{width:70px;height:28px;color:var(--fo)}
+@media(max-width:600px){.crowd{top:.5%;right:4%}}
+.teaser{border-top:1px solid var(--ink);padding-block:clamp(36px,5vw,64px)}
+.teaser h2{font-size:clamp(26px,3vw,36px);margin:0 0 8px;font-weight:600;letter-spacing:-.02em}
+.teaser ol{columns:2 280px;column-gap:40px;padding-left:1.6em;margin:18px 0 0}
+.teaser li{break-inside:avoid;margin-bottom:10px}
+.teaser li::marker{font-family:"IBM Plex Mono",monospace;color:var(--fot2);font-size:14px}
+.teaser li b{font-weight:600}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.band{background:var(--band,var(--bg));border-top:1px solid var(--line)}
+.band.alt{--band:#eeebe3}
+.opener{padding-block:clamp(40px,6vw,72px) clamp(8px,2vw,20px)}
+.opener .row{border-top:3px solid var(--ink);padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px 48px}
+.opener .row::before{content:"";display:block;width:72px;height:3px;background:var(--fo);margin-top:-17px;grid-column:1/-1}
+.opener .num{font:500 13.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.opener .num b{color:var(--fot2);font-weight:500}
+.opener h2{font-size:clamp(32px,4.2vw,48px);line-height:1.04;margin:0;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.opener .olead{font-size:20px;line-height:1.5;margin:0;max-width:46ch;color:var(--ink)}
+@media(min-width:900px){.opener .row{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end}.opener .num{grid-column:1/-1}}
+.band .fig{background-color:var(--band,var(--bg))}
+@media(min-width:900px){.band .fig{background:none}.fig .stage{background-color:#fff}}
+/* shared generic stage parts */
+.x{position:absolute;transition:opacity .45s ease,transform .6s ease,background-color .4s,border-color .4s,color .4s,left .6s ease,top .6s ease,width .6s ease}
+.x[data-show]{opacity:0}.x[data-show].on{opacity:1}
+.lbl{font:12.5px/1.3 "IBM Plex Mono",ui-monospace,monospace;color:var(--mut)}
+.lbl.acc{color:var(--fot2)}
+.panelx{border:1px solid var(--ink);background:var(--bg);padding:10px 12px;font-size:14px;line-height:1.4}
+.panelx .who{font:12.5px "IBM Plex Mono",monospace;color:var(--mut);margin-bottom:4px}
+.panelx.acc{border-color:var(--fo);background:var(--fot)}
+.panelx.acc .who{color:var(--fot2)}
+.ev{font-size:15px;line-height:1.5;color:var(--mut);border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
+.ev b{font:500 12.5px "IBM Plex Mono",monospace;color:var(--ink);margin-right:6px}
+/* k4 podstata */
+.tiles{left:3%;right:3%;top:27%;height:34%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tile{border:1px solid var(--ink);background:var(--bg);font-size:12.5px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;transition:opacity .45s,background-color .4s,border-color .4s,color .4s}
+.tiles.keepmode .tile{opacity:.35;border-style:dashed;background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--line) 6px 7px),var(--bg)}
+.tiles.keepmode .tile.core{opacity:1;border-style:solid;background:var(--ob);color:var(--on)}
+.pod{left:3%;right:3%;top:14%;height:10%;display:flex;align-items:center;padding:0 12px;font-size:14px;line-height:1.25}
+.pod.q{border:1px dashed var(--mut);color:var(--mut);font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.pod.a{border:1px solid var(--fo);background:var(--fo);color:var(--ink);font-weight:500}
+.keepl{left:3%;top:66%}
+.slots{left:3%;right:3%;top:71%;height:12%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slot{position:relative;border:1px solid var(--ink);background:var(--bg);font-size:13px}
+.slot span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px;line-height:1.15;transition:opacity .45s;opacity:0}
+.slot span.on{opacity:1}
+.slot.good{border-color:var(--fo);background:var(--fot)}
+.kark{left:3%;right:3%;top:8%;bottom:8%;background:var(--bg);border:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;z-index:5}
+.kark>div{padding:14px}
+.kark>div+div{border-left:1px solid var(--line)}
+.kark ul{list-style:none;padding:0;margin:8px 0 0;font-size:14px;line-height:1.9}
+.kark ul li::before{content:"· ";color:var(--mut)}
+.kark .big{font:600 clamp(16px,2vw,22px)/1.2 "Space Grotesk",sans-serif;margin:8px 0}
+.kark p{font-size:14px;margin:0;color:var(--mut)}
+/* simulator */
+.sim{border:1px solid var(--ink);background:#fff;padding:18px 20px;margin:0 0 clamp(40px,6vw,72px);display:grid;gap:14px}
+.sim h3{margin:0;font:600 20px "Space Grotesk",sans-serif}
+.sim label{font-size:16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.sim input[type=range]{flex:1 1 260px;accent-color:var(--fot2);height:28px}
+.sim output{font:500 15px "IBM Plex Mono",monospace;min-width:5ch}
+.simrow{display:flex;flex-wrap:wrap;gap:4px}
+.sq{width:22px;height:22px;border:1px solid var(--ink);background:var(--bg)}
+.sq.k{background:var(--line)}.sq.core{border-color:var(--fot2);border-width:2px}.sq.k.core{background:var(--fo)}
+.simres{font-size:17px}.simres b{font:600 26px "Space Grotesk",sans-serif;margin-right:6px}
+.simnote{font-size:14px;color:var(--mut);margin:0}
+/* k5, k6 */
+.sblk{border:1px solid var(--ink);background:var(--bg);padding:6px 7px;font-weight:600;font-size:14px;line-height:1.2;overflow:hidden;transition:background-color .4s,border-color .4s,color .4s}
+.sblk.hi{background:var(--fo);border-color:var(--fo);color:var(--ink)}
+.sblk.strong{background:var(--ob);color:var(--on)}
+.sblk.weak{background:repeating-linear-gradient(-45deg,transparent 0 6px,var(--line) 6px 7px),var(--bg);border-style:dashed;color:var(--mut)}
+.sblk small{display:block;font:400 12.5px/1.3 "IBM Plex Mono",monospace;margin-top:4px;opacity:.85}
+.vline{width:0;border-left:1px solid var(--ink)}
+.panelx ol{margin:6px 0 0;padding-left:1.3em}.panelx li{margin:2px 0}
+/* k7 */
+.sheet{top:16%;height:62%;border:1px solid var(--ink);background:#fff;padding:12px;display:flex;flex-direction:column;gap:7px;transition:opacity .45s}
+.sheet.faded{opacity:.35}
+.sheet .ln{height:7px;background:var(--line)}
+.sheet .ln.acc{background:var(--fo);height:7px}
+.sheet .slide{border:1px solid var(--ink);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--obt)}
+.sheet .slide .ln{background:#b9bcb6}
+.sheet .hand{font:500 13px/1.3 "IBM Plex Mono",monospace;color:var(--fot2)}
+/* k8 */
+.tl{left:4%;right:4%;top:80%;height:0;border-top:1px solid var(--ink)}
+.tick{top:80%;width:0;height:8px;border-left:1px solid var(--ink);margin-top:-4px}
+.tickl{top:83%;font:12px "IBM Plex Mono",monospace;color:var(--mut);transform:translateX(-50%)}
+.fill{left:4%;top:76%;height:3%;background:var(--fo);width:0}
+.mk{top:52%;height:28%;border-left:1px dashed var(--ink)}
+.mkl{top:46%;font:12px/1.25 "IBM Plex Mono",monospace;color:var(--ink);max-width:30%}
+.clock{right:4%;top:14%;font:600 clamp(26px,4vw,40px) "Space Grotesk",sans-serif}
+.tsteps{left:4%;top:14%;width:56%;display:grid;gap:5px}
+.tstep{border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:13px;padding:4px 8px;transition:all .3s}
+.tstep.on{border-color:var(--ink);color:var(--ink)}
+.tstep.last.on{border-color:var(--fo);background:var(--fot)}
+.ladder{left:4%;right:4%;top:14%;display:grid;gap:8px}
+.rung{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:center;font-size:15px;line-height:1.25;transition:opacity .4s;background:#fff;padding:6px 8px;border:1px solid var(--line)}
+.rung .rbar{height:18px;background:var(--ink);transition:background-color .4s}
+.rung.lo{opacity:.4}.rung.hi .rbar{background:var(--fo)}.rung.hi span{font-weight:600}
+/* k9 */
+.cardx{border:1px solid var(--ink);background:#fff;padding:12px;font-size:14px;line-height:1.4}
+.cardx .tagx{display:inline-block;font:12.5px "IBM Plex Mono",monospace;margin-top:8px;padding:2px 6px;border:1px solid currentColor}
+.cardx.no{border-style:dashed;color:var(--mut)}.cardx.yes{border-color:var(--fo);background:var(--fot)}.cardx.yes .tagx{color:var(--fot2)}
+.circ{left:3%;right:3%;top:12%;height:66%}
+.circ svg{width:100%;height:100%;display:block}
+.cl{font-size:13px;line-height:1.25;max-width:42%}
+.cl b{display:block;font:500 12.5px "IBM Plex Mono",monospace;color:var(--fot2)}
+/* k10 */
+.face{top:20%;width:40%;height:44%}
+.face svg{width:100%;height:100%;display:block}
+.facel{top:66%;width:40%;text-align:center;font:500 13px "IBM Plex Mono",monospace}
+.bub{top:6%;width:40%;text-align:center;font-size:14px;border:1px solid var(--ink);background:#fff;padding:6px 8px;border-radius:14px}
+.ico{top:16%;width:30%;height:40%}
+.ico svg{width:100%;height:100%;display:block}
+.icol{top:60%;width:30%;text-align:center;font-size:14px;line-height:1.3}
+.icol b{display:block;font:600 15px "Space Grotesk",sans-serif}
+/* závěr */
+.ba{display:grid;gap:22px;margin-top:22px}
+.bafig{position:relative;border:1px solid var(--line);background:#fff;height:250px;background-image:radial-gradient(var(--grid) 1px,transparent 1.2px);background-size:16px 16px}
+.bafig h3{position:absolute;left:3%;top:10px;margin:0;font:500 13px "IBM Plex Mono",monospace;color:var(--mut)}
+.bafig h3 b{color:var(--ink);font-weight:500}
+.bafig .blk,.bafig .chip,.bafig .dim{position:absolute}
+.bafig .dim{top:84%}
+.zz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}
+.zz label{display:grid;gap:6px;font:600 17px "Space Grotesk",sans-serif}
+.zz textarea{font:16px/1.5 "IBM Plex Sans",sans-serif;min-height:120px;padding:10px;border:1px solid var(--ink);background:#fff;color:var(--ink);resize:vertical}
+.zz textarea:focus-visible,.btn:focus-visible,.sim input:focus-visible{outline:3px solid var(--fo);outline-offset:2px}
+.btn{font:500 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--on);cursor:pointer}
+.zzbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.zzbar span{font-size:14px;color:var(--mut)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
+.act{border:1px solid var(--ink);background:#fff;padding:16px 18px}
+.act h3{margin:0 0 4px;font:600 20px "Space Grotesk",sans-serif}
+.act .m{font:13px "IBM Plex Mono",monospace;color:var(--fot2);margin:0 0 10px}
+.act ol,.act ul{margin:0;padding-left:1.25em;font-size:16px}.act li{margin-bottom:5px}
+.act p{font-size:16px;margin:10px 0 0}
+.refs{font-size:16px;line-height:1.55;padding-left:0;list-style:none}
+.refs li{padding-left:2em;text-indent:-2em;margin-bottom:10px;overflow-wrap:anywhere}
+.endband h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;margin:0 0 12px;font-weight:600;letter-spacing:-.02em}
+.endband .inner{padding-block:clamp(40px,6vw,72px)}
+.endband p.l{font-size:18px;max-width:62ch}
+@media(max-width:600px){.tile{font-size:11.5px}.kark{grid-template-columns:1fr}.kark>div+div{border-left:0;border-top:1px solid var(--line)}.kark ul{line-height:1.5;font-size:13px}.kark>div{padding:10px}.panelx{font-size:13px;padding:8px 10px}.sblk{font-size:12.5px;padding:5px}.sblk small{font-size:11.5px}.tstep{font-size:12px;padding:3px 6px}.mkl{font-size:11.5px}.rung{font-size:12.5px}.cardx{font-size:13px;padding:9px}.cl{font-size:12px}.bub{font-size:12.5px}.icol{font-size:12.5px}.bafig{height:230px}.bafig .chip{font-size:11.5px}}
+@media(min-width:900px){.top nav{gap:16px}.top nav a{font-size:13.5px}}
+
+.sw[data-show]{display:none}.sw.on{display:inline}
+.ten{margin-top:clamp(28px,4vw,44px);padding-top:22px;border-top:1px solid var(--ink)}
+.ten h2{font:600 clamp(22px,2.6vw,28px)/1.15 "Space Grotesk",sans-serif;margin:0 0 6px}
+.tenl{margin:0 0 14px;font-size:17px;color:var(--mut)}
+.ten ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 32px;counter-reset:p}
+.ten li{counter-increment:p;display:grid;grid-template-columns:2.4em minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4}
+.ten li::before{content:counter(p);font:500 15px "IBM Plex Mono",monospace;color:var(--mut);grid-row:1/3}
+.ten li.fo::before{color:var(--fot2)}
+.ten li a{color:var(--ink);text-decoration:none}.ten li a:hover b{text-decoration:underline}
+.ten li b{font:600 17px "Space Grotesk",sans-serif}
+.ten li span{color:var(--mut)}
+.lst{margin:0 0 12px;padding-left:1.2em}.lst li{margin-bottom:6px}
+.tblw{overflow-x:auto;margin-top:18px;border:1px solid var(--ink);background:#fff}
+.fmt{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}
+.fmt th,.fmt td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.fmt thead th{font:500 13.5px "IBM Plex Mono",monospace;color:var(--mut);border-bottom:1px solid var(--ink)}
+.fmt tbody th{font:600 16px "Space Grotesk",sans-serif;width:20%}
+@media(max-width:700px){.fmt thead{display:none}.fmt tr{display:block;padding:10px 12px;border-bottom:1px solid var(--ink)}.fmt th,.fmt td{display:block;border:0;padding:3px 0}.fmt tbody th{width:auto;font-size:17px;padding-bottom:6px}.fmt td::before{content:attr(data-l);display:block;font:500 12.5px "IBM Plex Mono",monospace;color:var(--mut)}}
+.chk{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.chk label{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);padding:12px 14px;min-height:44px;font-size:17px;line-height:1.4;cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--fot2)}
+.chk input:focus-visible{outline:3px solid var(--fo);outline-offset:2px}
+.chk input:checked+span{color:var(--mut)}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>Máme jeden pokus je zaujmout</b>
+<nav aria-label="Části listu"><a href="#principy">Principy</a><a href="#lekce">Lekce</a><a href="#zacatek">Obsah</a><a href="#ticho">Forma</a><a href="#format">Tvůj formát</a><a href="#seznam">Seznam</a><a href="#zaver">Závěr</a></nav></div><div class="bar" id="bar"></div></header>
+
+<main>
+<section class="wrap hero">
+<h1>Máme jeden pokus je zaujmout</h1>
+<p class="lead">Metodický list pro lektorky a lektory knihoven, kteří učí nejmladší generaci studujících. Na jedné lekci ukazuje, jak ji přestavět, aby měla šanci zaujmout hned napoprvé.</p>
+<p class="meta">Čtení asi 18 minut · vychází z reflektivního workshopu pro knihovní lektorky a lektory, listopad 2026</p>
+<div class="hstrip" aria-hidden="true">
+<div class="hnote">první minuty = jediný jistý pokus</div>
+<div class="hrow" id="hrow"></div>
+<div class="dims" id="hdims"></div>
+</div>
+<div class="take">
+<h2>Co si odneseš</h2>
+<p><b>Začátek</b>Jak první větou dát najevo, že jsi tu kvůli studujícím, a ne kvůli tématu.</p>
+<p><b>Obsah, pak forma</b>Proč nejdřív hledat, proč to mají umět, a teprve potom vybírat aktivity.</p>
+<p><b>Méně a podstatně</b>Jak vybrat podstatu, pár věcí k odnesení a jak poznat, že lekce opravdu funguje.</p>
+</div>
+<div class="legend"><span style="--c:var(--ob)">obsah: co učíš a proč to mají umět</span><span style="--c:var(--fo)">forma: jak to předáš</span></div>
+<div class="ten" id="principy"><h2>Deset principů v jedné větě</h2><p class="tenl">Šest se týká obsahu (co a proč učíš), čtyři formy (jak to předáš). Platí nejdřív obsah, potom forma.</p><ol><li class=""><a href="#zacatek"><b>Začátek rozhoduje</b></a><span>Dej najevo, že jsi tu se studujícími a kvůli nim.</span></li><li class=""><a href="#obsah"><b>Nejdřív obsah, potom forma</b></a><span>Efektní aktivity nezachrání obsah, který není zpracovaný pro ně.</span></li><li class=""><a href="#podstata"><b>Podstata místo množství</b></a><span>Čím méně řekneš, tím víc ovlivníš, s čím odejdou.</span></li><li class=""><a href="#tri"><b>Jedna až tři věci nahlas</b></a><span>Na konci řekni výslovně, co si mají odnést.</span></li><li class=""><a href="#pribeh"><b>Příběh a vlastní zkušenost</b></a><span>Teorii podej přes zážitek, podrobnosti dej do materiálů.</span></li><li class=""><a href="#materialy"><b>Materiály dopředu</b></a><span>Ať si dopisují, ne opisují.</span></li><li class="fo"><a href="#ticho"><b>Otázka a ticho</b></a><span>Po otázce dej čas na přemýšlení a sniž bariéru odpovědět.</span></li><li class="fo"><a href="#forma"><b>Forma, která je tvoje</b></a><span>Co ti není vlastní, nedělej.</span></li><li class="fo"><a href="#humor"><b>Humor bez zraňování</b></a><span>Humor spojuje, jen když není na něčí úkor.</span></li><li class="fo"><a href="#overeni"><b>Ověřuj, že to funguje</b></a><span>Výraz ve tváři nestačí, potřebuješ zpětnou vazbu.</span></li></ol></div>
+</section>
+
+<!-- 1 -->
+<section class="band alt" id="lekce">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>výchozí bod</b><span>jedna lekce celým listem</span></p>
+<h2>Jedna obyčejná lekce</h2>
+<p class="olead">Než začneš cokoli měnit, podívej se na svou lekci očima těch, kdo sedí v lavicích.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="strip">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s1a"><div class="c">
+<p>Celým listem tě provede jedna lekce: hodina o tom, jak najít zdroje k seminární práci. Je vymyšlená, ale nejspíš ti bude povědomá.</p>
+<p>Úvod, přehled zdrojů, ukázka vyhledávání, citování a na konci „Máte dotazy?“. Nic na ní není špatně. Jen ještě není postavená pro ty, kdo budou sedět v lavicích.</p>
+</div></div>
+<div class="step" data-s="s1b"><div class="c">
+<p>Projdi ji část po části a u každé si polož jedinou otázku: <strong>proč by to mělo zajímat je, ne mě?</strong></p>
+<p>U přehledu zdrojů a ukázky vyhledávání odpověď najdeš snadno, protože píšou seminárku. U úvodu, citační normy v detailu a závěrečných dotazů už tak jistě nebudeš.</p>
+</div></div>
+<div class="step" data-s="s1c"><div class="c">
+<p>Místa s otazníkem jsou místa, kde lekce nejspíš ztrácí pozornost. Právě s nimi budeme pracovat.</p>
+<div class="box"><h4>Zkus to (10 minut)</h4>Vyber si svou lekci, která úplně nesedla. Nakresli si její strukturu: čím začínáš, co následuje, čím končíš. Ke každé části napiš, proč by měla zajímat tvou cílovou skupinu.</div>
+</div></div>
+<div class="step" data-s="s1c"><div class="c">
+<div class="box" style="margin-top:0"><h4>Ve trojici (25 minut)</h4>Představ lekci kolegyním a kolegům. Ti hrají „troublemakery“: vlídně, ale důsledně hledají, proč by to nikoho nezajímalo. Ty obhajuješ, nebo škrtáš. Pak se vyměníte.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 2 -->
+<section class="band" id="zacatek">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 1 z 10</b><span>obsah</span></p>
+<h2>Začátek rozhoduje</h2>
+<p class="olead">První minuty ukážou, jestli jsi tam kvůli tématu, nebo kvůli studujícím.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="strip">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s2a"><div class="c">
+<p>Nejsilnější příležitost zaujmout máš v prvních minutách. Studující z nich vyčtou, proč tam jsi.</p>
+<p>Porovnej dva začátky v grafice. Obsahem říkají skoro totéž, ale nastavují úplně jiný vztah.</p>
+</div></div>
+<div class="step" data-s="s2b"><div class="c">
+<p>Funguje to i před dvěma sty lidmi s půlhodinou času. Na seznamovací aktivitu tam prostor není, na první dvě věty ano.</p>
+<p>Připrav si je předem: kdo jsi, proč jsi tady a co spolu za tu chvíli uděláte.</p>
+</div></div>
+<div class="step" data-s="s2c"><div class="c">
+<p>Když máš víc času, začni otázkami. Zjistíš, koho vlastně učíš a co už znají.</p>
+<p>Někdy vyjde najevo, že citování probrali v jiném předmětu. Pak na tom můžeš stavět a ušetřený čas dát jinam. Čas věnovaný vztahu na začátku se vrací: skupina se později snáz zapojí.</p>
+<div class="box pr"><h4>Princip</h4>Dej najevo, že jsi tu se studujícími a kvůli nim. Učivo je tam s vámi, ne místo nich.</div>
+</div></div>
+<div class="step" data-s="s2c"><div class="c">
+<div class="box" style="margin-top:0"><h4>Z praxe</h4>Studující nechtějí být jen online. Přijdou a zapojí se, když se cítí vítaní a v bezpečí. Když se napoprvé necítí dobře, často už nepřijdou. Napříč generacemi nás spojuje zájem a zvědavost: když je vzbudíš, věnují tomu hodně energie.</div>
+<div class="box"><h4>Zkus to</h4>Napiš si první dvě věty své příští lekce tak, aby v nich byli oni, ne téma.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 3 -->
+<section class="band alt" id="obsah">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 2 z 10</b><span>obsah</span></p>
+<h2>Nejdřív obsah, potom forma</h2>
+<p class="olead">Efektní aktivity nezachrání obsah, který není zpracovaný pro ty, kdo ho mají pochopit.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="strip">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s3a"><div class="c">
+<p>Každá část lekce má dvě patra. Dole je obsah: co učíš a proč to mají umět. Nahoře forma: jak to předáš, jestli výkladem, ukázkou, hrou, nebo diskusí.</p>
+</div></div>
+<div class="step" data-s="s3b"><div class="c">
+<p>Lákavé je začít nahoře a přidat kvíz, video, pexeso a aplikaci. Na místě to může fungovat: lidé se zapojí a zasmějí se.</p>
+<p>Jenže když obsah není zpracovaný pro ně, forma ho nezachrání. Doma si pamatují, že hráli pexeso, ale ne o čem bylo.</p>
+<p class="ev"><b>Z výzkumu</b>Zajímavé, ale s učivem nesouvisející prvky (tzv. svůdné detaily) učení podstaty spíš zhoršují (Harp &amp; Mayer, 1998; Sundararajan &amp; Adesope, 2020).</p>
+</div></div>
+<div class="step" data-s="s3c"><div class="c">
+<p>Postup je proto opačný. Nejdřív si u každé části odpověz, proč to mají vědět, a to z jejich pohledu. Teprve pak vybírej formu.</p>
+</div></div>
+<div class="step" data-s="s3c"><div class="c">
+<p>Často zjistíš, že stačí krátký výklad, materiál a cvičení, při kterém si něco sami vyhledají. Aktivizační metody mají smysl tam, kde něco přinášejí: prohlubují vztah, dají chvíli oddechu nebo nabídnou jinou cestu k porozumění.</p>
+<div class="box pr"><h4>Princip</h4>Forma slouží obsahu. Lekce nemusí blikat a dělat kotrmelce, když to obsah nepotřebuje.</div>
+<div class="box"><h4>Zkus to</h4>U každé aktivity ve své lekci si napiš, k jakému obsahu vede. Kde odpověď nemáš, zvaž ji vypustit.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 4 -->
+<section class="band" id="podstata">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 3 z 10</b><span>obsah</span></p>
+<h2>Podstata místo množství</h2>
+<p class="olead">Čím méně toho řekneš, tím víc ovlivníš, s čím studující odejdou.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k4">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s4a"><div class="c">
+<p>V bloku o zdrojích se nabízí říct všechno: katalog, databáze, e-knihy, repozitář, manažer citací. Všechno je důležité. Ty to víš, protože s tím pracuješ léta. Oni ne.</p>
+<p>Z patnácti položek si odnesou pár a vyberou si je sami, podle toho, co se jim zrovna někam zachytí. Klidně to bude flek na tvé košili.</p>
+</div></div>
+<div class="step" data-s="s4b"><div class="c">
+<p>Pomůže otázka: o čem to vlastně je? Pohádka o Červené karkulce je sada informací: holčička, košík, les, vlk, babička, myslivec.</p>
+<p>Podstata je ale jinde: v odvaze, v důvěřivosti, nebo v neposlušnosti. Kterou z nich mají vidět, vybíráš ty, a podle ní skládáš zbytek.</p>
+</div></div>
+<div class="step" data-s="s4c"><div class="c">
+<p>U svého učiva hledej to nejjednodušší, co v něm je. Pak zjisti, které informace k té podstatě vedou a které jsou zbytné. Zbytné nemusí zaznít, nebo můžou být v materiálech.</p>
+<p>Podstatu poznáš tak, že umíš odpovědět na otázku „proč to mají umět?“ z jejich pohledu. Když si nevíš rady, zeptej se jich. Tuhle práci uděláš jednou a pak ji už jen ověřuješ.</p>
+</div></div>
+<div class="step" data-s="s4c"><div class="c">
+<div class="box" style="margin-top:0"><h4>Z praxe, ne zákon</h4>Na workshopu zaznělo, že dnešní studující jsou zahlcení informacemi a spíš se jich potřebují zbavovat. Výzkum přísné generační škatulky spíš zpochybňuje (Kirschner &amp; De Bruyckere, 2017). Princip „méně a podstatně“ ale platí pro každého: pracovní paměť udrží naráz jen pár prvků, zhruba čtyři (Cowan, 2001).</div>
+<div class="box pr"><h4>Princip</h4>Najdi podstatu a k ní jen to, co k ní vede. Méně informací znamená víc toho důležitého v hlavách studujících.</div>
+<div class="box"><h4>Zkus to</h4>Napiš podstatu svého tématu jednou větou. Pak škrtni položky, které k ní nevedou.</div>
+</div></div>
+</div></div>
+<div class="wrap">
+<div class="sim" id="sim">
+<h3>Vyzkoušej si: kolik toho řeknu</h3>
+<label for="simn">Počet informací v lekci <input type="range" id="simn" min="1" max="20" value="15" step="1"><output id="simo" for="simn">15</output></label>
+<div class="simrow" id="simrow" aria-hidden="true"></div>
+<p class="simres" id="simres" aria-live="polite"></p>
+<p class="simnote">Ilustrativní model, ne výzkumná data: předpokládá, že si z lekce odnesou zhruba tři věci a vyberou si je sami. Orámovaný čtverec je podstata, šedé jsou to, co si odnesou.</p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="band alt" id="tri">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 4 z 10</b><span>obsah</span></p>
+<h2>Jedna až tři věci, řečené nahlas</h2>
+<p class="olead">Nenech to na náhodě: řekni výslovně, co si mají odnést.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k5">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s5a"><div class="c">
+<p>Spousta lekcí končí stejně: „Máte nějaké dotazy?“ Chvíle ticha, balení věcí, odchod. Poslední minuty tak vyjdou naprázdno.</p>
+</div></div>
+<div class="step" data-s="s5b"><div class="c">
+<p>Řekni nahlas, co si mají odnést. Na exkurzi to může být jediná věc: registrace je teď zdarma, tak ji udělejte. Zbytek je bonus.</p>
+<p>Klidně to pojmenuj: tohle jsou zajímavosti, k nim se můžete vrátit, ale tohle je to hlavní. Nedělá to práci za ně. Pomáhá jim to rozlišit podstatné od detailů.</p>
+</div></div>
+<div class="step" data-s="s5c"><div class="c">
+<p>U školení se osvědčují tři věci, třeba tři odkazy: kde hledat knihu, kde článek a koho se zeptat, když si nevíš rady. Tři se dají udržet. Sedm už je moc, i kdyby to byli trpaslíci.</p>
+</div></div>
+<div class="step" data-s="s5c"><div class="c">
+<p>Pomáhají i hesla. Komunikace se zkracuje, tak nech studující vymyslet krátké heslo, které si zapamatují. U citací třeba „odliš vlastní od cizího“.</p>
+<div class="box pr"><h4>Princip</h4>Na konci řekni výslovně jednu až tři věci, které si mají odnést, a proč právě ty.</div>
+<div class="box"><h4>Zkus to</h4>Napiš si tři věty, kterými příště lekci ukončíš.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 6 -->
+<section class="band" id="pribeh">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 5 z 10</b><span>obsah</span></p>
+<h2>Příběh a vlastní zkušenost</h2>
+<p class="olead">Teorie se lépe chytí, když má na co: na příběh z konkrétní zkušenosti.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k6">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s6a"><div class="c">
+<p>Vyhledávací strategie, klíčová slova, operátory. Pro tebe živé téma, pro studující abstrakce, kterou ještě nemají kam zasadit.</p>
+</div></div>
+<div class="step" data-s="s6b"><div class="c">
+<p>Pomůže osobní zkušenost: „Já taky skoro nikdy nenajdu nic napoprvé. Slova přeskládám a zkusím to znovu.“ Najednou je jasné, že neúspěch při hledání je normální, a otevře se diskuse.</p>
+<p class="ev"><b>Z výzkumu</b>Vyprávěné texty si lidé pamatují a chápou lépe než výkladové (Mar et al., 2021).</p>
+</div></div>
+<div class="step" data-s="s6c"><div class="c">
+<p>Za historkou stojí teorie a postupy. Můžeš je doplnit později, nebo je mít v prezentaci, kam si je dopíšou.</p>
+<p>Přicházíš z instituce a tohle děláš denně, takže ti věří, že víš proč. Využij to: řekni, co se ti kdysi nepovedlo, aby to oni opakovat nemuseli. Tohle vás sbližuje.</p>
+</div></div>
+<div class="step" data-s="s6c"><div class="c">
+<p>Pozor na příklady z filmů a knih, které znala tvoje generace. Dnešní studující je nemusí znát. Ověř si to otázkou, nebo příklad obměň.</p>
+<div class="box pr"><h4>Princip</h4>Teorii podej přes vlastní zkušenost nebo příběh. Podrobnosti můžou být v materiálech.</div>
+<div class="box"><h4>Zkus to</h4>Najdi ke svému tématu jednu vlastní zkušenost, která se nepovedla, a co z ní plyne.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 7 -->
+<section class="band alt" id="materialy">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 6 z 10</b><span>obsah</span></p>
+<h2>Materiály dopředu</h2>
+<p class="olead">Ať si dopisují, co zaznělo navíc, místo aby opisovali slajdy.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k7">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s7a"><div class="c">
+<p>Když studující jen zapisují, co říkáš, pracují s obsahem pasivně. A zatímco píšou, přestávají poslouchat.</p>
+</div></div>
+<div class="step" data-s="s7b"><div class="c">
+<p>Dej jim prezentaci nebo podklady dopředu, na stálé místo, třeba na web knihovny, a řekni to hned na začátku. Mnozí si je otevřou v tabletu a dopisují jen to, co zaznělo navíc.</p>
+<p>Z opisování se stane aktivní práce. A ty víš, že mají v ruce ty správné informace.</p>
+<p class="ev"><b>Z výzkumu</b>Předpřipravené podklady s místem na doplnění (tzv. guided notes) podle souhrnné analýzy zlepšují poznámky i výsledky (Konrad et al., 2009).</p>
+</div></div>
+<div class="step" data-s="s7b"><div class="c">
+<ul class="lst"><li><b>Co do podkladů patří:</b> struktura lekce, klíčové odkazy a postupy, místo na vlastní poznámky. Výklad slovo od slova ne.</li><li><b>Kam je dát:</b> web knihovny, e-learning předmětu nebo QR kód na prvním slajdu.</li><li><b>Kdy:</b> předem, nebo nejpozději na začátku lekce, aby nemuseli opisovat.</li></ul>
+<div class="box pr"><h4>Princip</h4>Podklady dej dopředu a na stálé místo. Ať si dopisují, ne opisují.</div>
+<div class="box"><h4>Zkus to</h4>Zkontroluj, jestli tvoje prezentace dokáže sloužit jako podklad k dopisování, a kam ji dáš.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 8 -->
+<section class="band" id="ticho">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 7 z 10</b><span>forma</span></p>
+<h2>Otázka a ticho</h2>
+<p class="olead">Ticho po otázce není selhání. Je to čas, který mozek potřebuje.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k8">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s8a"><div class="c">
+<p>Položíš otázku a je ticho. Než ho přerušíš, uvědom si, co se mezitím děje v hlavě: musí si všimnout, že se ptáš, pochopit, že opravdu chceš odpověď, rozhodnout se odpovědět, vybavit si, co ví, a zformulovat to.</p>
+<p class="ev"><b>Z výzkumu</b>Vyučující po otázce obvykle čekají kolem jedné vteřiny. Když pauzu prodlouží na tři a víc vteřin, odpovědi jsou delší a promyšlenější (Rowe, 1986). U náročných otázek je potřeba ještě víc času.</p>
+<p>Problém bývá i na naší straně: vyučující jsou po otázce netrpěliví a vteřina ticha jim připadá dlouhá.</p>
+</div></div>
+<div class="step" data-s="s8b"><div class="c">
+<p>U náročnější otázky je nejdřív požádej, ať si odpověď napíšou. Z trapného ticha se stane produktivní a pak můžeš vyvolat kohokoli, protože vidíš, kdo si něco zapisuje.</p>
+<p>Když máš čas, ať to nejdřív proberou se sousedem. Ověří si, že otázce rozuměli a že odpověď dává smysl. U jednoduchých otázek by to ale byla ztráta času.</p>
+</div></div>
+<div class="step" data-s="s8c"><div class="c">
+<p>Mluvit před padesáti lidmi je velká bariéra. Některé otázky proto nemusíš pokládat do pléna: dej je do skupin a nech je vyřešit mezi sebou. Učí se, i když odpověď neslyšíš ty.</p>
+<p>Komu to sedí, může nabídnout anonymní odpovídání přes hlasovací nástroj.</p>
+<p class="ev"><b>Z výzkumu</b>Přehledová studie hlasovacích systémů uvádí mezi přínosy vyšší zapojení a možnost odpovídat anonymně (Kay &amp; LeSage, 2009).</p>
+<div class="box pr"><h4>Princip</h4>Dej po otázce čas na přemýšlení a sniž bariéru: nejdřív napsat, pak soused, skupina, anonymně.</div>
+<div class="box"><h4>Zkus to</h4>Vyber ze své lekce jednu otázku a přepiš ji na „nejdřív si napište“.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 9 -->
+<section class="band alt" id="forma">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 8 z 10</b><span>forma</span></p>
+<h2>Forma, která je tvoje</h2>
+<p class="olead">Studující poznají, když děláš něco, co ti není vlastní. Hraj za sebe.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k9">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s9a"><div class="c">
+<p>Typicky jde o slovník. Převzaté obraty a anglicismy často působí trapně a přiblížení nepřinesou. Kolegyně, která tak doma mluví s dětmi, je ale použít může, protože jsou její.</p>
+</div></div>
+<div class="step" data-s="s9c"><div class="c">
+<p>Pomáhá rozlišit tři „já“: ideální (jak to chceš dělat), požadované (co od tebe čeká role a instituce) a skutečné (jak to opravdu děláš). Velký rozpor mezi nimi bývá zdrojem nepohody.</p>
+<p>Nepotlačuj svou osobnost. A když děláš něco jinak, vysvětli proč.</p>
+<p class="ev"><b>Z výzkumu</b>Rozlišení pochází z teorie sebediskrepance (Higgins, 1987). Na profesní sebepojetí učitelů ho aplikuje např. Pravdová (2013).</p>
+</div></div>
+<div class="step" data-s="s9d"><div class="c">
+<div class="box" style="margin-top:0"><h4>Zkus to (5 minut)</h4>Sepiš tři krátké seznamy: neobvyklé věci, které ve výuce už děláš; ty, které tě lákají; a ty, které jsou pro tebe za hranou. Všechny tři jsou v pořádku.</div>
+<div class="box pr"><h4>Princip</h4>Forma musí být tvoje. Co ti není vlastní, nedělej, i kdyby to fungovalo jiným.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 9 humor -->
+<section class="band" id="humor">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 9 z 10</b><span>forma</span></p>
+<h2>Humor bez zraňování</h2>
+<p class="olead">Humor spojuje, jen když není na něčí úkor.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k9">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s9b"><div class="c">
+<p>Humor funguje: pomáhá navázat vztah a s emocí se věci lépe pamatují. Ale jen takový, který nikoho nezraňuje. Žádný sarkasmus ani zesměšňování.</p>
+<p class="ev"><b>Z výzkumu</b>Přehled čtyř desetiletí výzkumu ukazuje, že vhodný humor může s učením souviset pozitivně, kdežto zraňující humor negativně (Banas et al., 2011).</p>
+</div></div>
+<div class="step" data-s="s9b"><div class="c">
+<p>Hodí se humor z tématu samotného, třeba absurdní výsledek vyhledávání, nebo lehká sebeironie. Když ti vtipkování není vlastní, nemusíš: platí princip 8.</p>
+<div class="box pr"><h4>Princip</h4>Směj se situaci, sobě nebo tématu, nikdy studujícím.</div>
+<div class="box"><h4>Zkus to</h4>Najdi ve svém tématu jednu situaci, nad kterou se můžete pousmát spolu.</div>
+</div></div>
+</div></div>
+</section>
+
+<!-- 10 -->
+<section class="band alt" id="overeni">
+<header class="wrap opener"><div class="row">
+<p class="num"><b>princip 10 z 10</b><span>forma</span></p>
+<h2>Jak poznat, že to funguje</h2>
+<p class="olead">Výraz ve tváři neprozradí, jestli přemýšlejí, nebo se nudí. Potřebuješ důkazy.</p>
+</div></header>
+<div class="wrap scrolly" data-kind="k10">
+<div class="fig" aria-hidden="true"><div class="stage"></div></div>
+<div class="steps">
+<div class="step" data-s="s10a"><div class="c">
+<p>Soustředění a nuda vypadají u studujících úplně stejně: neutrální tvář, brada v dlani, pohled kamsi. Podle výrazu se proto nedá poznat, jestli lekce funguje.</p>
+</div></div>
+<div class="step" data-s="s10b"><div class="c">
+<p>Na konci se zeptej, co si odnášejí. Osvědčená technika je kufr, pračka, koš: co si beru s sebou, co potřebuju ještě „přeprat“ a co nepotřebuju.</p>
+<p>Pro studující je to reflexe, pro tebe zpětná vazba. Obojí se hodí.</p>
+</div></div>
+<div class="step" data-s="s10c"><div class="c">
+<p>Nejcennější pohled zvenku dají kolegyně a kolegové. Navštivte se navzájem ve výuce (hospitace) a pak si dejte kafe a rozbor. Kolegiální učení je podpora i psychohygiena.</p>
+</div></div>
+<div class="step" data-s="s10c"><div class="c">
+<p>Další možnosti:</p>
+<ul class="lst"><li><b>Během lekce:</b> polož kontrolní otázku a nech odpověď napsat, nebo si nech ukázat výsledek vyhledávání.</li><li><b>Obměňuj, co přestalo fungovat:</b> třeba otázky, které dřív rozproudily debatu a dnes narážejí na ticho.</li><li><b>Před hospitací:</b> domluvte se, na co se má kolegyně nebo kolega dívat.</li></ul>
+<div class="box pr"><h4>Princip</h4>Ověřuj, jestli to funguje: zeptej se, nech si odpověď napsat, pozvi kolegu nebo kolegyni.</div>
+<div class="box"><h4>Zkus to</h4>Napiš si, co ti ve výuce funguje a podle čeho to poznáš. Pak si ujednej jednu vzájemnou hospitaci.</div>
+</div></div>
+</div></div>
+</section>
+
+<section class="band endband" id="format">
+<div class="wrap inner">
+<p class="kicker">Ve tvém formátu</p>
+<h2>Principy platí všude, mění se jen jejich rozsah</h2>
+<p class="l">Najdi řádek, který odpovídá tvé výuce.</p>
+<div class="tblw"><table class="fmt"><thead><tr><th scope="col">Formát</th><th scope="col">Začátek</th><th scope="col">Podstata a konec</th><th scope="col">Zapojení</th><th scope="col">Ověření</th></tr></thead><tbody><tr><th scope="row">Exkurze po knihovně</th><td data-l="Začátek">Proč jste tu: co vám knihovna ušetří</td><td data-l="Podstata a konec">Jedna věc, třeba registrace hned dnes</td><td data-l="Zapojení">Ať něco sami najdou v katalogu nebo v regálu</td><td data-l="Ověření">Na odchodu jedna otázka: co si odnášíte</td></tr><tr><th scope="row">Jednorázová lekce v předmětu (45 až 90 min)</th><td data-l="Začátek">Otázky na to, co už znají, a dvě věty proč</td><td data-l="Podstata a konec">Podstata a tři odkazy</td><td data-l="Zapojení">Hledají k vlastnímu tématu; nejdřív napsat, pak soused</td><td data-l="Ověření">Kufr, pračka, koš</td></tr><tr><th scope="row">Velká přednáška (100 a víc lidí)</th><td data-l="Začátek">Jen první dvě věty, připravené předem</td><td data-l="Podstata a konec">Jedna informace, kterou si odnese aspoň část sálu</td><td data-l="Zapojení">Otázky do dvojic, anonymní hlasování</td><td data-l="Ověření">Anonymní anketa na konci</td></tr><tr><th scope="row">Individuální konzultace nebo rešerše</th><td data-l="Začátek">Na téma a na to, co už zkoušeli hledat</td><td data-l="Podstata a konec">Jeden postup, který zopakují bez tebe</td><td data-l="Zapojení">Klávesnice v jejich rukách, ty radíš</td><td data-l="Ověření">Ať postup shrnou vlastními slovy</td></tr><tr><th scope="row">Střední škola</th><td data-l="Začátek">Vztah a bezpečí jsou ještě důležitější</td><td data-l="Podstata a konec">Méně a konkrétně, příklad z jejich světa</td><td data-l="Zapojení">Skupiny místo pléna</td><td data-l="Ověření">Napsaná odpověď, ne výraz ve tváři</td></tr></tbody></table></div>
+</div>
+</section>
+
+<!-- závěr -->
+<section class="band alt endband" id="zaver">
+<div class="wrap inner">
+<div class="opener" style="padding:0 0 10px"><div class="row">
+<p class="num"><b>závěr</b><span>před a po</span></p>
+<h2 style="margin:0">Stejná lekce, jiná stavba</h2>
+<p class="olead">Stejný čas, stejné téma. Jiný začátek, méně informací, víc práce studujících a jasný konec.</p>
+</div></div>
+<div class="ba" aria-hidden="true">
+<div class="bafig" id="before"><h3><b>před</b> · výchozí lekce</h3></div>
+<div class="bafig" id="after"><h3><b>po</b> · přestavěná lekce</h3></div>
+</div>
+<p class="l" style="margin-top:18px">Přestavěná lekce v textu: začíná otázkami a jasnou větou, proč jsi tu. Z přehledu zdrojů zůstala podstata a dvě tři místa, kde začít. Nejvíc času mají studující na vlastní hledání. Citace jen navazují na to, co už znají. Konec tvoří tři věci k odnesení a kufr, pračka, koš.</p>
+</div>
+</section>
+
+<section class="band endband" id="seznam">
+<div class="wrap inner">
+<p class="kicker">Pět minut před lekcí</p>
+<h2>Kontrolní seznam</h2>
+<p class="l">Deset otázek před každou lekcí. Co nemůžeš odškrtnout, je místo pro změnu.</p>
+<ul class="chk"><li><label><input type="checkbox" id="ch0"><span>Mám první dvě věty, ve kterých jsou oni, ne téma? (1)</span></label></li><li><label><input type="checkbox" id="ch1"><span>Umím u každé části říct, proč je to pro ně důležité? (2)</span></label></li><li><label><input type="checkbox" id="ch2"><span>Vede každá aktivita k obsahu? (2)</span></label></li><li><label><input type="checkbox" id="ch3"><span>Umím podstatu říct jednou větou a je zbytné škrtnuté? (3)</span></label></li><li><label><input type="checkbox" id="ch4"><span>Mám na konec jednu až tři věci k odnesení? (4)</span></label></li><li><label><input type="checkbox" id="ch5"><span>Mám k tématu vlastní zkušenost nebo příběh? (5)</span></label></li><li><label><input type="checkbox" id="ch6"><span>Jsou podklady na stálém místě a řeknu to na začátku? (6)</span></label></li><li><label><input type="checkbox" id="ch7"><span>Počítám po náročné otázce s časem na přemýšlení a nižší bariérou? (7)</span></label></li><li><label><input type="checkbox" id="ch8"><span>Dělám jen to, co je mi vlastní, a humor nikoho nezraňuje? (8, 9)</span></label></li><li><label><input type="checkbox" id="ch9"><span>Vím, jak zjistím, jestli lekce fungovala? (10)</span></label></li></ul>
+<div class="zzbar"><button class="btn" id="chreset" type="button">Odškrtnout znovu od začátku</button><span>Zaškrtnutí se pamatuje jen v tomto prohlížeči.</span></div>
+</div>
+</section>
+
+<section class="band alt endband" id="z3">
+<div class="wrap inner">
+<p class="kicker">Pro tebe</p>
+<h2>Tvoje 3Z</h2>
+<p class="l">Co po přečtení začneš dělat, co změníš a co zahodíš? Napiš si to. Když to řekneš nahlas nebo napíšeš, je to závaznější.</p>
+<div class="zz">
+<label>Začnu dělat<textarea id="z1" placeholder="Začnu lekci otázkami na to, co už znají."></textarea></label>
+<label>Změním<textarea id="z2" placeholder="Závěr: tři odkazy místo „Máte dotazy?“"></textarea></label>
+<label>Zahodím<textarea id="z3t" placeholder="Polovinu přehledu databází."></textarea></label>
+</div>
+<div class="zzbar"><button class="btn" id="zcopy" type="button">Kopírovat moje 3Z</button><span id="zst">Ukládá se jen v tomto prohlížeči.</span></div>
+</div>
+</section>
+
+<section class="band endband" id="aktivity">
+<div class="wrap inner">
+<p class="kicker">K použití ve výuce i pro sebe</p>
+<h2>Sada aktivit z workshopu</h2>
+<div class="acts">
+<div class="act"><h3>5× proč</h3><p class="m">5 minut · samostatně</p>
+<ol><li>Napiš větu, třeba „Lektorování mladé generace pro mě znamená…“.</li><li>Zeptej se „proč?“ a odpověz.</li><li>Další „proč?“ se ptá na tvou poslední odpověď. Celkem pětkrát.</li></ol>
+<p>Pomáhá jít pod povrch k vlastnímu postoji. Ve výuce třeba: „Co vy a citační norma?“ nebo „Co vy a umělá inteligence při psaní práce?“</p></div>
+<div class="act"><h3>Troublemakeři</h3><p class="m">25 až 30 minut · ve trojicích</p>
+<ol><li>Jedna osoba představí lekci: co v ní je a proč to má cílovou skupinu zajímat.</li><li>Další dvě vlídně, ale důsledně hledají, proč by to nikoho nezajímalo.</li><li>Autor nebo autorka obhajuje, nebo škrtá, a zapíše si, co změní. Vystřídejte se.</li></ol></div>
+<div class="act"><h3>Kufr, pračka, koš</h3><p class="m">5 minut · na konci lekce</p>
+<ul><li><b>Kufr:</b> co si odnáším.</li><li><b>Pračka:</b> co potřebuju ještě promyslet.</li><li><b>Koš:</b> co nepotřebuju.</li></ul>
+<p>Reflexe pro studující, zpětná vazba pro tebe.</p></div>
+<div class="act"><h3>3Z</h3><p class="m">5 minut · na konci kurzu nebo setkání</p>
+<ul><li>Co začnu dělat?</li><li>Co změním?</li><li>Co zahodím?</li></ul>
+<p>Kdo chce, řekne aspoň jedno nahlas.</p></div>
+<div class="act"><h3>Sedm otázek k formě</h3><p class="m">15 minut · samostatně, pak ve skupině</p>
+<ol><li>Co nejbláznivějšího ve výuce už děláš?</li><li>Co bláznivého by tě lákalo?</li><li>Co je pro tebe za hranou?</li><li>Co jinému funguje a tobě ne?</li><li>Co fungovalo dřív a dnes už ne?</li><li>Co ti funguje dnes a podle čeho to poznáš?</li><li>Co z toho plyne pro tebe?</li></ol></div>
+</div>
+</div>
+</section>
+
+<section class="band alt endband" id="zdroje">
+<div class="wrap inner">
+<h2>Zdroje</h2>
+<p class="l">Principy pocházejí z workshopu a z praxe účastníků. Odkazy níže dokládají tvrzení označená „Z výzkumu“.</p>
+<ul class="refs">
+<li>Banas, J. A., Dunbar, N., Rodriguez, D., &amp; Liu, S.-J. (2011). A review of humor in educational settings: Four decades of research. <i>Communication Education, 60</i>(1), 115–144. <a href="https://doi.org/10.1080/03634523.2010.496867">https://doi.org/10.1080/03634523.2010.496867</a></li>
+<li>Cowan, N. (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <i>Behavioral and Brain Sciences, 24</i>(1), 87–114. <a href="https://doi.org/10.1017/S0140525X01003922">https://doi.org/10.1017/S0140525X01003922</a></li>
+<li>Harp, S. F., &amp; Mayer, R. E. (1998). How seductive details do their damage: A theory of cognitive interest in science learning. <i>Journal of Educational Psychology, 90</i>(3), 414–434. <a href="https://doi.org/10.1037/0022-0663.90.3.414">https://doi.org/10.1037/0022-0663.90.3.414</a></li>
+<li>Higgins, E. T. (1987). Self-discrepancy: A theory relating self and affect. <i>Psychological Review, 94</i>(3), 319–340. <a href="https://doi.org/10.1037/0033-295X.94.3.319">https://doi.org/10.1037/0033-295X.94.3.319</a></li>
+<li>Kay, R. H., &amp; LeSage, A. (2009). Examining the benefits and challenges of using audience response systems: A review of the literature. <i>Computers &amp; Education, 53</i>(3), 819–827. <a href="https://doi.org/10.1016/j.compedu.2009.05.001">https://doi.org/10.1016/j.compedu.2009.05.001</a></li>
+<li>Kirschner, P. A., &amp; De Bruyckere, P. (2017). The myths of the digital native and the multitasker. <i>Teaching and Teacher Education, 67</i>, 135–142. <a href="https://doi.org/10.1016/j.tate.2017.06.001">https://doi.org/10.1016/j.tate.2017.06.001</a></li>
+<li>Konrad, M., Joseph, L. M., &amp; Eveleigh, E. (2009). A meta-analytic review of guided notes. <i>Education and Treatment of Children, 32</i>(3), 421–444. <a href="https://doi.org/10.1353/etc.0.0066">https://doi.org/10.1353/etc.0.0066</a></li>
+<li>Mar, R. A., Li, J., Nguyen, A. T. P., &amp; Ta, C. P. (2021). Memory and comprehension of narrative versus expository texts: A meta-analysis. <i>Psychonomic Bulletin &amp; Review, 28</i>(3), 732–749. <a href="https://doi.org/10.3758/s13423-020-01853-1">https://doi.org/10.3758/s13423-020-01853-1</a></li>
+<li>Pravdová, B. (2013). Já jako učitelka: Profesní sebepojetí studentky učitelství v posledním ročníku pregraduální přípravy. <i>Pedagogická orientace, 23</i>(2), 174–194. <a href="https://doi.org/10.5817/PedOr2013-2-174">https://doi.org/10.5817/PedOr2013-2-174</a></li>
+<li>Rowe, M. B. (1986). Wait time: Slowing down may be a way of speeding up! <i>Journal of Teacher Education, 37</i>(1), 43–50. <a href="https://doi.org/10.1177/002248718603700110">https://doi.org/10.1177/002248718603700110</a></li>
+<li>Sundararajan, N., &amp; Adesope, O. (2020). Keep it coherent: A meta-analysis of the seductive details effect. <i>Educational Psychology Review, 32</i>(3), 707–734. <a href="https://doi.org/10.1007/s10648-020-09522-4">https://doi.org/10.1007/s10648-020-09522-4</a></li>
+</ul>
+</div>
+</section>
+</main>
+<footer><div class="wrap">Vychází z reflektivního workshopu „Máme jeden pokus je zaujmout“ (27. listopadu 2026). Principy jsou převyprávěné, bez jmen a citací účastníků. Lekce, věty, postavy a čísla v příkladech jsou ilustrativní.</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B=[['Úvod','5 min'],['Zdroje','23 min'],['Ukázka','14 min'],['Citace','13 min'],['Dotazy','5 min']];
+const BASE=[16,27,21,18,18];
+const strip=ws=>{const gap=1.2,inner=94-gap*(ws.length-1);let x=3;return ws.map(w=>{const r={l:x,w:w/100*inner};x+=r.w+gap;return r})};
+const set=(e,o)=>{for(const k in o){if(['l','w','t','h'].includes(k))e.style[{l:'left',w:'width',t:'top',h:'height'}[k]]=o[k]+'%';else if(k==='o')e.style.opacity=o[k];else if(k==='tr')e.style.transform=o[k]}};
+const min=s=>s.replace(' min','′');
+
+/* hero */
+$('hrow').innerHTML=B.map((b,i)=>`<div class="hb${i?'':' on'}" style="flex:${BASE[i]} 1 0"><span>${b[0]}</span></div>`).join('');
+{const t=BASE.reduce((a,c)=>a+c,0),g=6;let x=0;$('hdims').innerHTML=BASE.map((w,i)=>{const l=x;x+=w/t*100;return `<div class="dim" style="left:calc(${l}% + ${i?g/2:0}px);width:calc(${w/t*100}% - ${g}px)">${min(B[i][1])}</div>`}).join('')}
+
+const CAP=`<div class="cap"><span>lekce</span><span><b>zdroje k seminární práci</b></span><span>délka</span><span><b>60 min</b> · ilustrativní</span></div>`;
+const AXIS=`<div class="axis"><span>začátek</span><span>konec</span></div>`;
+const dimsHTML=(ws,labs)=>strip(ws).map((p,i)=>`<div class="dim" style="left:${p.l}%;width:${p.w}%">${labs[i]}</div>`).join('');
+
+/* ---------- strip stage (části 1 až 3) ---------- */
+let dots='';for(let r=0;r<4;r++)for(let c=0;c<14;c++)dots+=`<circle cx="${3+c*4.8}" cy="${4+r*6.5}" r="1.7" fill="currentColor"/>`;
+const STRIP=`${CAP}
+<div class="tag tf" style="color:var(--fot2)">patro · forma: jak to předáš</div><div class="tag to">přízemí · obsah: co a proč</div>
+<div class="ghost">tvoje lekce</div><div class="note"></div>
+<div class="crowd"><svg viewBox="0 0 70 28">${dots}</svg><span>200 lidí, 30 minut</span></div>
+<div class="cards"><div class="card cA"><div class="who">Začátek A</div>„Dobrý den, jsem Eva z univerzitní knihovny, specialistka na informační zdroje. Dnešním tématem jsou elektronické informační zdroje.“<div class="set">Do středu staví: mě a téma</div></div>
+<div class="card cB"><div class="who">Začátek B</div>„Dobrý den, jsem Eva z knihovny. Přišla jsem za vámi, protože vás čeká seminárka, a chci, abyste za hodinu měli tři dobré zdroje k vlastnímu tématu.“<div class="set">Do středu staví: je a jejich cíl</div></div></div>
+${AXIS}`;
+const LAB={s2c:{0:['Úvod + otázky','8 min'],3:['Citace','navážu']}};
+const CH={
+ s3a:[['pozdrav','výklad','předvedení','výklad','otázka do pléna'],[]],
+ s3b:[['kvíz','video','pexeso','aplikace','kartičky'],['anketa','soutěž','','video','losování']],
+ s3c:[['pozdrav a cíl','krátký výklad','vyhledají si sami','jen základ','co si odnesou'],[]]
+};
+function makeStrip(root){
+ root.innerHTML=STRIP;
+ const q=c=>root.querySelector(c);
+ const mk=(cls,html)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html||'';root.appendChild(e);return e};
+ const blks=B.map(b=>mk('blk',`<span class="lab">${b[0]}</span><span class="dur">${b[1]}</span>`));
+ const marks=B.map(()=>mk('mark','?'));
+ const chips=Array.from({length:10},()=>mk('chip'));
+ const dims=B.map(()=>mk('dim'));
+ function layout(s){
+  const lanes=s.startsWith('s3'), zoom=s==='s2a'||s==='s2b';
+  const ws=s==='s2c'?[23,25,20,14,18]:BASE, pos=strip(ws);
+  const bt=lanes?58:(s.startsWith('s1')?42:46), bh=lanes?18:20;
+  blks.forEach((e,i)=>{
+   const lab=(LAB[s]&&LAB[s][i])||B[i];
+   e.querySelector('.lab').textContent=lab[0];
+   e.className='blk'+(s==='s3b'?' weak':s==='s3c'?' strong':'')+(zoom&&!i?' panel':'')+(!i&&s.startsWith('s2')?' first':'');
+   if(zoom){ i?set(e,{l:pos[i].l+30,w:pos[i].w,t:bt,h:bh,o:0}):set(e,{l:3,w:94,t:7,h:76,o:1}); }
+   else set(e,{l:pos[i].l,w:pos[i].w,t:bt,h:bh,o:1});
+  });
+  dims.forEach((e,i)=>{const lab=(LAB[s]&&LAB[s][i])||B[i];e.textContent=min(lab[1]);set(e,{l:pos[i].l,w:pos[i].w,o:zoom?0:1})});
+  const showM=s==='s1b'||s==='s1c';
+  marks.forEach((m,i)=>set(m,{l:pos[i].l+pos[i].w/2,t:bt-11,o:showM?1:0}));
+  const c=CH[s]||[[],[]];
+  chips.forEach((e,k)=>{const row=k<5?0:1,i=k%5,txt=(c[row]||[])[i]||'';e.textContent=txt;
+   set(e,{l:pos[i].l,w:pos[i].w,t:row?22:37,h:12,o:txt?1:0,tr:'none'})});
+  set(q('.tf'),{t:lanes?(c[1].length?16:31):31,o:lanes?1:0});set(q('.to'),{t:52,o:lanes?1:0});
+  set(q('.ghost'),{l:3,w:94,t:68,h:11,o:s==='s1c'?1:0});
+  const n=q('.note');n.textContent=s==='s2c'?'úvod delší, citace kratší: už je znají':'';set(n,{l:3,w:94,t:70,o:s==='s2c'?1:0});
+  q('.cards').style.opacity=zoom?1:0;
+  q('.cA').className='card cA'+(s==='s2b'?' faded':'');q('.cB').className='card cB'+(s==='s2b'?' hi':'');
+  q('.crowd').style.opacity=s==='s2b'?1:0;
+  q('.cap').style.opacity=zoom?0:1;
+  root.classList.toggle('live',s==='s3b');
+ }
+ function progress(s,p){
+  if(s==='s1b'||s==='s1c'){const ok=s==='s1c'||p>.45;marks.forEach((m,i)=>{const y=ok&&(i===1||i===2);m.textContent=y?'✓':'?';m.classList.toggle('ok',y)})}
+  if(s==='s3b'&&!reduce){const q0=Math.max(0,(p-.35)/.55);chips.forEach((e,k)=>{if(!e.textContent)return;const qq=Math.min(1,q0*(1+(k%5)*.12));
+   e.style.transform=qq?`translateY(${qq*430}%) rotate(${qq*(k%2?16:-12)}deg)`:'none';e.style.opacity=Math.max(0,1-qq*1.15)})}
+ }
+ return {layout,progress};
+}
+
+/* ---------- šablony dalších částí ---------- */
+const P=strip(BASE);
+const TILES=['katalog','Web of Science','Scopus','EBSCO','JSTOR','e-knihy','MVS','repozitář','manažer citací','vzdálený přístup','Google Scholar','open access','rešerše','otevírací doba','tiskárny'];
+const CORE=[0,1,12];
+const slot=(a,b,good)=>`<div class="slot" data-cls="${good?'s4c=good':''}"><span data-show="s4a s4b">${a}</span><span data-show="s4c s4d">${b}</span></div>`;
+const FACE=`<svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="50" cy="38" r="20"/><path d="M42 36h5M54 36h5M44 48h12"/><path d="M22 100c2-22 14-32 28-32s26 10 28 32"/><path d="M60 54c4 6 10 8 14 4l-2-14" /></g></svg>`;
+const SUIT=`<svg viewBox="0 0 100 80"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="24" width="64" height="44" rx="3"/><path d="M38 24v-8h24v8M18 40h64"/></g></svg>`;
+const WASH=`<svg viewBox="0 0 100 80"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="26" y="6" width="48" height="70" rx="3"/><path d="M26 20h48"/><circle cx="50" cy="48" r="16"/><path d="M40 50c4-4 8 4 12 0s6-4 8 0" stroke="#BEA42F"/></g></svg>`;
+const BIN=`<svg viewBox="0 0 100 80"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M30 18h40M44 18v-6h12v6M34 18l4 58h24l4-58"/><path d="M46 30v36M54 30v36"/></g></svg>`;
+const PEOPLE=`<svg viewBox="0 0 200 80"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="50" cy="22" r="10"/><path d="M30 76c0-20 8-30 20-30s20 10 20 30"/><circle cx="150" cy="22" r="10"/><path d="M130 76c0-20 8-30 20-30s20 10 20 30"/><path d="M90 52h20v14a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z" stroke="#BEA42F"/><path d="M110 56h4a4 4 0 0 1 0 8h-4" stroke="#BEA42F"/><path d="M96 46c0-4 4-4 4-8M104 46c0-4 4-4 4-8" stroke="#BEA42F"/></g></svg>`;
+
+const TPL={
+k4:()=>`<div class="x cap" style="left:3%;top:3.5%"><span>blok</span><span><b>Zdroje</b></span><span>délka</span><span><b>23 min</b> · ilustrativní</span></div>
+<div class="x pod q" data-show="s4a s4b">podstata: ?</div>
+<div class="x pod a" data-show="s4c s4d">Podstata: k seminárce potřebuješ odborné zdroje a víš, kde začít hledat.</div>
+<div class="x tiles" data-cls="s4c=keepmode s4d=keepmode">${TILES.map((t,i)=>`<div class="tile${CORE.includes(i)?' core':''}">${t}</div>`).join('')}</div>
+<div class="x lbl keepl">co si odnesou (ilustrace)</div>
+<div class="x slots">${slot('tiskárny','podstata',1)}${slot('flek na košili','katalog',1)}${slot('JSTOR','rešerše',1)}</div>
+<div class="x kark" data-show="s4b"><div><div class="lbl">sada informací</div><ul><li>holčička s košíkem</li><li>cesta lesem</li><li>vlk</li><li>babička</li><li>myslivec</li></ul></div><div><div class="lbl acc">podstata</div><p class="big">O odvaze? O důvěřivosti? O neposlušnosti?</p><p>Vybíráš ty, co v tom mají vidět. Podle toho skládáš zbytek.</p></div></div>`,
+k5:()=>`${CAP}${P.map((p,i)=>`<div class="x sblk"${i===4?' data-cls="s5b=hi s5c=hi"':''} style="left:${p.l}%;width:${p.w}%;top:54%;height:18%">${i===4?'<span class="sw" data-show="s5a">Dotazy?</span><span class="sw" data-show="s5b s5c">Tohle si odneste</span>':B[i][0]}</div>`).join('')}
+<div class="x lbl" data-show="s5a" style="right:3%;top:74%;text-align:right">ticho, balení, odchod</div>
+<div class="x vline" data-show="s5b s5c" style="left:${P[4].l+P[4].w/2}%;top:44%;height:10%"></div>
+<div class="x panelx acc" data-show="s5b" style="left:34%;right:3%;top:16%"><div class="who">exkurze · jedna věc</div>„Registrace je teď zdarma. Udělejte ji ještě dnes, zbytek je bonus.“</div>
+<div class="x panelx acc" data-show="s5c" style="left:34%;right:3%;top:12%"><div class="who">školení · tři věci</div><ol><li>Knihu najdete tady: odkaz na katalog.</li><li>Článek tady: odkaz na databáze.</li><li>Když nevíte: kontakt na rešerše.</li></ol></div>
+${dimsHTML(BASE,B.map(b=>min(b[1])))}${AXIS}`,
+k6:()=>`<div class="x panelx acc" data-show="s6b s6c" style="left:10%;right:10%;top:12%"><div class="who">vlastní zkušenost</div>„Já taky skoro nikdy nenajdu nic napoprvé. Slova přeskládám a zkusím to znovu.“</div>
+<div class="x vline" data-show="s6b s6c" style="left:50%;top:42%;height:14%"></div>
+<div class="x sblk" data-cls="s6a=weak s6c=strong" style="left:16%;width:68%;top:56%;height:20%">Vyhledávací strategie<small>klíčová slova · synonyma · operátory · zpřesňování</small></div>
+<div class="x lbl" data-show="s6a" style="left:16%;top:79%">abstraktní: zatím nemá kam se zachytit</div>
+<div class="x lbl acc" data-show="s6c" style="left:16%;top:79%;right:16%">podrobnosti v prezentaci · mluvíš za knihovnu, věří ti</div>
+<div class="x lbl" data-show="s6a" style="left:16%;top:46%">teorie bez háčku</div>`,
+k7:()=>`<div class="x lbl" style="left:3%;top:8%">bez podkladů</div>
+<div class="x sheet" data-cls="s7b=faded" style="left:3%;width:45%">${'<div class="ln"></div>'.repeat(9)}<div class="ln" style="width:60%"></div></div>
+<div class="x lbl" style="left:3%;top:81%;width:45%">opisují slajdy · pasivní</div>
+<div class="x lbl acc" data-show="s7b" style="left:52%;top:8%">s podklady</div>
+<div class="x sheet" data-show="s7b" style="left:52%;width:45%"><div class="slide"><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:65%"></div></div><div class="hand">+ příklad z praxe</div><div class="slide"><div class="ln"></div><div class="ln" style="width:70%"></div></div><div class="hand">+ zkusit slova jinak</div></div>
+<div class="x lbl acc" data-show="s7b" style="left:52%;top:81%;width:45%">dopisují, co zaznělo navíc · aktivní</div>
+<div class="x lbl" data-show="s7b" style="left:3%;top:90%">stálé místo: web knihovny</div>`,
+k8:()=>{const L=t=>4+t*9.2;const steps=['všimnout si, že se ptáš','pochopit, že chceš odpověď','rozhodnout se odpovědět','vybavit si, co vím','zformulovat odpověď'];
+ return `<div class="x tsteps" data-show="s8a">${steps.map((t,i)=>`<div class="tstep${i===4?' last':''}">${i+1} · ${t}</div>`).join('')}</div>
+<div class="x clock" data-show="s8a">0,0 s</div>
+<div class="x fill" data-show="s8a"></div><div class="x tl" data-show="s8a"></div>
+${[0,1,3,5,10].map(t=>`<div class="x tick" data-show="s8a" style="left:${L(t)}%"></div><div class="x tickl" data-show="s8a" style="left:${L(t)}%">${t} s</div>`).join('')}
+<div class="x mk" data-show="s8a" style="left:${L(1)}%"></div><div class="x mkl" data-show="s8a" style="left:${L(1)+1}%;top:58%">obvykle tady<br>mluvíme dál</div>
+<div class="x mk" data-show="s8a" style="left:${L(3)}%"></div><div class="x mkl" data-show="s8a" style="left:${L(3)+1}%;top:67%">aspoň<br>3 vteřiny</div>
+<div class="x lbl" data-show="s8b s8c" style="left:4%;top:6%">bariéra odpovědět (ilustrativní)</div>
+<div class="x ladder" data-show="s8b s8c">${[['hned nahlas před všemi',100,'s8b=lo s8c=lo'],['nejdřív si odpověď napsat',62,'s8b=hi s8c=lo'],['probrat se sousedem',46,'s8b=hi s8c=lo'],['vyřešit ve skupině',34,'s8b=lo s8c=hi'],['odpovědět anonymně',20,'s8b=lo s8c=hi']].map(r=>`<div class="rung" data-cls="${r[2]}"><span>${r[0]}</span><div class="rbar" style="width:${r[1]}%"></div></div>`).join('')}</div>`},
+k9:()=>`<div class="x cardx no" data-show="s9a" style="left:3%;width:45%;top:18%">„Tohle se fakt fitne, ne?“<br>Převzatý slovník, který ti není vlastní.<br><span class="tagx">působí trapně</span></div>
+<div class="x cardx yes" data-show="s9a" style="left:52%;width:45%;top:18%">Mluvíš, jak mluvíš. Když děláš věci po svém, vysvětlíš proč.<br><span class="tagx">přirozené</span></div>
+<div class="x cardx yes" data-show="s9b" style="left:3%;width:45%;top:18%"><b>Humor, který spojuje</b><br>nad situací, nad sebou, nad tématem<br><span class="tagx">ano</span></div>
+<div class="x cardx no" data-show="s9b" style="left:52%;width:45%;top:18%"><b>Humor na něčí úkor</b><br>sarkasmus, zesměšňování, narážky<br><span class="tagx">ne</span></div>
+<div class="x circ" data-show="s9c s9d"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke-width="1.5"><circle class="c1" r="34" cx="60" cy="50" stroke="#121417"/><circle class="c2" r="34" cx="140" cy="50" stroke="#121417"/><circle class="c3" r="34" cx="100" cy="90" stroke="#BEA42F" stroke-width="2.5"/></g></svg></div>
+<div class="x cl" data-show="s9c s9d" style="left:3%;top:4%"><b>ideální já</b>jak to chci dělat</div>
+<div class="x cl" data-show="s9c s9d" style="right:3%;top:4%;text-align:right"><b>požadované já</b>co čeká role a instituce</div>
+<div class="x cl" data-show="s9c s9d" style="left:30%;right:30%;top:83%;text-align:center;max-width:none"><b>skutečné já</b>jak to opravdu dělám</div>`,
+k10:()=>`<div class="x face" data-show="s10a" style="left:6%">${FACE}</div><div class="x face" data-show="s10a" style="left:54%">${FACE}</div>
+<div class="x facel" data-show="s10a" style="left:6%">přemýšlí</div><div class="x facel" data-show="s10a" style="left:54%">nudí se</div>
+<div class="x bub bubx" style="left:6%;opacity:0">Jak to použiju u seminárky?</div><div class="x bub bubx" style="left:54%;opacity:0">Co bude k večeři?</div>
+<div class="x ico" data-show="s10b" style="left:3%">${SUIT}</div><div class="x ico" data-show="s10b" style="left:35%">${WASH}</div><div class="x ico" data-show="s10b" style="left:67%">${BIN}</div>
+<div class="x icol" data-show="s10b" style="left:3%"><b>kufr</b>co si beru s sebou</div><div class="x icol" data-show="s10b" style="left:35%"><b>pračka</b>co ještě promyslet</div><div class="x icol" data-show="s10b" style="left:67%"><b>koš</b>co nepotřebuju</div>
+<div class="x ico" data-show="s10c" style="left:10%;width:80%;top:16%;height:44%">${PEOPLE}</div>
+<div class="x icol" data-show="s10c" style="left:10%;width:80%;top:64%"><b>hospitace</b>navštivte se ve výuce, pak kafe a rozbor</div>`
+};
+const HOOK={
+k8:(root,s,p)=>{if(s!=='s8a')return;const t=Math.min(10,p*11);root.querySelector('.fill').style.width=(t*9.2)+'%';root.querySelector('.clock').textContent=t.toFixed(1).replace('.',',')+' s';
+ const th=[.4,1.2,2.2,3.4,4.6];root.querySelectorAll('.tstep').forEach((e,i)=>e.classList.toggle('on',t>=th[i]))},
+k9:(root,s,p)=>{if(s!=='s9c'&&s!=='s9d')return;const k=s==='s9d'||reduce?1:Math.min(1,p*1.6);const L=(a,b)=>a+(b-a)*k;
+ const c=[['.c1',60,50,86,52],['.c2',140,50,114,52],['.c3',100,90,100,74]];c.forEach(([q,x0,y0,x1,y1])=>{const e=root.querySelector(q);e.setAttribute('cx',L(x0,x1));e.setAttribute('cy',L(y0,y1))})},
+k10:(root,s,p)=>{root.querySelectorAll('.bubx').forEach(e=>e.style.opacity=(s==='s10a'&&(p>.3||reduce))?1:0)}
+};
+function makeTpl(kind,root){
+ root.innerHTML=TPL[kind]();
+ const shows=[...root.querySelectorAll('[data-show]')], clss=[...root.querySelectorAll('[data-cls]')];
+ return {layout(s){
+  shows.forEach(e=>e.classList.toggle('on',e.dataset.show.split(' ').includes(s)));
+  clss.forEach(e=>{const pairs=e.dataset.cls.split(' ').filter(Boolean).map(x=>x.split('='));pairs.forEach(([,c])=>e.classList.remove(c));pairs.forEach(([st,c])=>{if(st===s)e.classList.add(c)})});
+ },progress(s,p){HOOK[kind]&&HOOK[kind](root,s,p)}};
+}
+
+const scs=[...document.querySelectorAll('.scrolly')].map(sc=>{const kind=sc.dataset.kind,root=sc.querySelector('.stage');
+ return {fig:sc.querySelector('.fig'),steps:[...sc.querySelectorAll('.step')],st:kind==='strip'?makeStrip(root):makeTpl(kind,root),cur:''}});
+let tk=false;
+function tick(){tk=false;const vh=innerHeight,wide=innerWidth>=900;
+ scs.forEach(o=>{const tr=wide?vh*.6:vh*.82;let idx=0,p=0;
+  o.steps.forEach((st,i)=>{const r=st.getBoundingClientRect();if(r.top<tr){idx=i;p=Math.min(1,Math.max(0,(tr-r.top)/r.height))}});
+  const s=o.steps[idx].dataset.s;if(s!==o.cur){o.cur=s;o.st.layout(s)}o.st.progress(s,p)});
+ const h=document.documentElement;$('bar').style.width=(h.scrollTop/(h.scrollHeight-vh)*100)+'%';
+}
+const req=()=>{if(!tk){tk=true;requestAnimationFrame(tick)}};
+addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{scs.forEach(o=>o.cur='');req()});
+tick();
+
+/* ---------- před a po ---------- */
+function drawBA(el,ws,labs,durs,chips,strong){
+ const pos=strip(ws);
+ el.insertAdjacentHTML('beforeend',`<div class="lbl" style="position:absolute;left:3%;top:13%;color:var(--fot2)">forma</div><div class="lbl" style="position:absolute;left:3%;top:44%">obsah</div>`+
+  pos.map((p,i)=>`${chips[i]?`<div class="chip" style="left:${p.l}%;width:${p.w}%;top:22%;height:21%">${chips[i]}</div>`:''}<div class="blk${strong?' strong':''}" style="left:${p.l}%;width:${p.w}%;top:52%;height:26%"><span class="lab">${labs[i]}</span></div><div class="dim" style="left:${p.l}%;width:${p.w}%">${durs[i]}</div>`).join(''));
+}
+drawBA($('before'),BASE,B.map(b=>b[0]),B.map(b=>min(b[1])),['pozdrav','výklad','předvedení','výklad','otázka do pléna'],false);
+drawBA($('after'),[18,21,25,18,18],['Úvod + otázky','Zdroje: podstata','Hledají sami','Citace: navážu','3 věci + kufr'],['8′','15′','20′','9′','8′'],['proč jsem tu','příběh + krátký výklad','napiš, pak soused','jen základ','tohle si odneste'],true);
+
+/* ---------- simulátor ---------- */
+{const r=$('simn'),o=$('simo'),row=$('simrow'),res=$('simres');
+ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const draw=()=>{const n=+r.value,k=Math.min(3,n),R=rng(n*97),pick=new Set();
+  if(n<=3)for(let i=0;i<n;i++)pick.add(i);else{const others=[...Array(n).keys()];while(pick.size<k){pick.add(others[Math.floor(R()*n)])}}
+  o.textContent=n;row.innerHTML=Array.from({length:n},(_,i)=>`<div class="sq${pick.has(i)?' k':''}${i===0?' core':''}"></div>`).join('');
+  const ch=Math.round(Math.min(1,3/n)*100);res.innerHTML=`<b>${ch} %</b>šance, že si odnesou to podstatné (odnesou si ${k} z ${n})`;};
+ r.addEventListener('input',draw);draw();}
+
+/* ---------- 3Z ---------- */
+{const ids=['z1','z2','z3t'],KEY='jedenpokus-3z';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ ids.forEach(id=>{const t=$(id);if(saved[id])t.value=saved[id];t.addEventListener('input',()=>{saved[id]=t.value;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}})});
+ $('zcopy').addEventListener('click',async()=>{const txt=`Začnu dělat: ${$('z1').value}\nZměním: ${$('z2').value}\nZahodím: ${$('z3t').value}`;
+  try{await navigator.clipboard.writeText(txt);$('zst').textContent='Zkopírováno. Vlož si to třeba do poznámek.'}catch(e){$('zst').textContent='Kopírování se nepovedlo. Označ text ručně.'}});}
+
+/* ---------- kontrolní seznam ---------- */
+{const KEY='jedenpokus-seznam';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ const boxes=[...document.querySelectorAll('.chk input')];
+ boxes.forEach(b=>{b.checked=!!st[b.id];b.addEventListener('change',()=>{st[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}})});
+ $('chreset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);st={};try{localStorage.removeItem(KEY)}catch(e){}});}
+
+/* nezlomitelné mezery */
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('script,style,textarea')?2:1});
+let n;while(n=w.nextNode()){let v=n.nodeValue,o;do{o=v;v=v.replace(/(^|[\s(„])([vkszouaiVKSZOUAI])\s+/g,'$1$2 ')}while(v!==o);v=v.replace(/(\d)\s(%|min|s\b|z\b)/g,'$1 $2');if(v!==n.nodeValue)n.nodeValue=v}
+}
+</script>
+</body>
+</html>
